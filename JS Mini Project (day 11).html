@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Mini Project (Day11)</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /*1*/
+
+    #time {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 25px;
+      margin: 5px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+ /*2*/
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #888;
+      border-radius: 5px;
+      outline: none;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .note {
+      background: #f2f2f2;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      position: relative;
+    }
+
+    .delete-btn {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      background: red;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+/*3*/
+ #taskInput {
+      width: 75%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #888;
+      outline: none;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .task {
+      display: flex;
+      justify-content: space-between;
+      background: #f2f2f2;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      align-items: center;
+    }
+    .completed {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .delete-btn {
+      background: red;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+/*4*/
+input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #888;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+/*5*/    
+
+    .products, .cart {
+      width: 45%;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #888;
+    }
+
+    .product, .cart-item {
+      background: #f2f2f2;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+
+    .remove-btn {
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+
+    .clear-btn {
+      background: black;
+      color: white;
+      padding: 10px 20px;
+      margin-top: 10px;
+    }
+/*6*/
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #777;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+
+    .expense-item {
+      background: #f2f2f2;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .delete-btn {
+      background: red;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    </style>
+</head>
+<body>
+<h1>Mini Project 1: Stopwatch with SessionStorage</h1>
+    <div id="time">00:00:00</div>
+
+  <button id="startBtn">Start</button>
+  <button id="stopBtn">Stop</button>
+  <button id="resetBtn">Reset</button>
+  
+  <script>
+    let display = document.getElementById("time");
+
+let startBtn = document.getElementById("startBtn");
+let stopBtn = document.getElementById("stopBtn");
+let resetBtn = document.getElementById("resetBtn");
+
+let startTime = Number(sessionStorage.getItem("startTime")) || 0;
+let elapsed = Number(sessionStorage.getItem("elapsed")) || 0;
+let isRunning = sessionStorage.getItem("isRunning") === "true";
+
+let interval;
+
+// Format time into HH:MM:SS
+function formatTime(ms) {
+  let totalSeconds = Math.floor(ms / 1000);
+  let hrs = Math.floor(totalSeconds / 3600);
+  let mins = Math.floor((totalSeconds % 3600) / 60);
+  let secs = totalSeconds % 60;
+
+  return (
+    String(hrs).padStart(2, "0") + ":" +
+    String(mins).padStart(2, "0") + ":" +
+    String(secs).padStart(2, "0")
+  );
+}
+
+function updateDisplay() {
+  let now = Date.now();
+  let time = isRunning ? now - startTime + elapsed : elapsed;
+  display.textContent = formatTime(time);
+}
+
+function startTimer() {
+  if (isRunning) return;
+
+  isRunning = true;
+  startTime = Date.now();
+
+  sessionStorage.setItem("startTime", startTime);
+  sessionStorage.setItem("isRunning", true);
+
+  interval = setInterval(updateDisplay, 1000);
+}
+
+function stopTimer() {
+  if (!isRunning) return;
+
+  isRunning = false;
+
+  elapsed += Date.now() - startTime;
+  sessionStorage.setItem("elapsed", elapsed);
+  sessionStorage.setItem("isRunning", false);
+
+  clearInterval(interval);
+}
+
+function resetTimer() {
+  isRunning = false;
+  startTime = 0;
+  elapsed = 0;
+
+  sessionStorage.setItem("startTime", 0);
+  sessionStorage.setItem("elapsed", 0);
+  sessionStorage.setItem("isRunning", false);
+
+  clearInterval(interval);
+  updateDisplay();
+}
+
+// Restart timer after refresh if running
+if (isRunning) {
+  interval = setInterval(updateDisplay, 1000);
+}
+
+updateDisplay();
+
+// Event Listeners
+startBtn.addEventListener("click", startTimer);
+stopBtn.addEventListener("click", stopTimer);
+resetBtn.addEventListener("click", resetTimer);
+</script><hr>
+
+<h1>Mini Project 2: Notes App with LocalStorage</h1>
+    <h2>Note Taking App</h2>
+
+  <textarea id="noteInput" placeholder="Write your note here..."></textarea>
+  <button onclick="addNote()">Add Note</button>
+
+  <h3>Your Notes:</h3>
+  <div id="notesContainer"></div>
+
+  <script>
+    let notesContainer = document.getElementById("notesContainer");
+let noteInput = document.getElementById("noteInput");
+
+// Load notes from localStorage on page load
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
+displayNotes();
+
+function addNote() {
+  let text = noteInput.value.trim();
+  if (text === "") return;
+
+  notes.push(text);
+  localStorage.setItem("notes", JSON.stringify(notes));
+
+  noteInput.value = "";
+  displayNotes();
+}
+
+function deleteNote(index) {
+  notes.splice(index, 1);
+  localStorage.setItem("notes", JSON.stringify(notes));
+  displayNotes();
+}
+
+function displayNotes() {
+  notesContainer.innerHTML = "";
+
+  notes.forEach((note, index) => {
+    let div = document.createElement("div");
+    div.className = "note";
+
+    div.innerHTML = `
+      <p>${note}</p>
+      <button class="delete-btn" onclick="deleteNote(${index})">Delete</button>
+    `;
+    notesContainer.appendChild(div);
+  });
+}
+  </script><hr>
+
+<h1>Mini Project 3: To-Do List with Persistent Storage</h1>
+    <h2>To-Do App</h2>
+
+<input type="text" id="taskInput" placeholder="Enter a task...">
+<button onclick="addTask()">Add</button>
+
+<h3>Your Tasks:</h3>
+<div id="taskList"></div>
+
+  <script>
+    let taskInput = document.getElementById("taskInput");
+let taskList = document.getElementById("taskList");
+
+// Load tasks from localStorage
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+displayTasks();
+
+function addTask() {
+  let text = taskInput.value.trim();
+  if (text === "") return;
+
+  // Task object
+  let task = {
+    text: text,
+    completed: false
+  };
+
+  tasks.push(task);
+  saveTasks();
+
+  taskInput.value = "";
+  displayTasks();
+}
+
+function toggleComplete(index) {
+  tasks[index].completed = !tasks[index].completed;
+  saveTasks();
+  displayTasks();
+}
+
+function deleteTask(index) {
+  tasks.splice(index, 1);
+  saveTasks();
+  displayTasks();
+}
+
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function displayTasks() {
+  taskList.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    let div = document.createElement("div");
+    div.className = "task";
+
+    let taskText = document.createElement("span");
+    taskText.textContent = task.text;
+
+    if (task.completed) taskText.classList.add("completed");
+
+    taskText.onclick = () => toggleComplete(index);
+
+    let delBtn = document.createElement("button");
+    delBtn.textContent = "Delete";
+    delBtn.className = "delete-btn";
+    delBtn.onclick = () => deleteTask(index);
+
+    div.appendChild(taskText);
+    div.appendChild(delBtn);
+
+    taskList.appendChild(div);
+  });
+}
+  </script><hr>
+
+<h1>Mini Project 4: Persistent Survey Form</h1>
+   <h2>Survey Form</h2>
+
+  <label>Name:</label>
+  <input type="text" id="name">
+
+  <label>Age:</label>
+  <input type="number" id="age">
+
+  <label>Rating (1–5):</label>
+  <select id="rating">
+    <option value="">Select Rating</option>
+    <option value="1">1 - Poor</option>
+    <option value="2">2 - Fair</option>
+    <option value="3">3 - Good</option>
+    <option value="4">4 - Very Good</option>
+    <option value="5">5 - Excellent</option>
+  </select>
+
+  <label>Comments:</label>
+  <textarea id="comments" rows="4"></textarea>
+
+  <button onclick="saveData()">Save</button>
+  
+  <script>
+    let nameInput = document.getElementById("name");
+let ageInput = document.getElementById("age");
+let ratingInput = document.getElementById("rating");
+let commentsInput = document.getElementById("comments");
+
+// Load saved values on page load
+window.onload = function() {
+  let savedData = JSON.parse(localStorage.getItem("surveyData"));
+
+  if (savedData) {
+    nameInput.value = savedData.name || "";
+    ageInput.value = savedData.age || "";
+    ratingInput.value = savedData.rating || "";
+    commentsInput.value = savedData.comments || "";
+  }
+};
+
+function saveData() {
+  let surveyData = {
+    name: nameInput.value,
+    age: ageInput.value,
+    rating: ratingInput.value,
+    comments: commentsInput.value
+  };
+
+  localStorage.setItem("surveyData", JSON.stringify(surveyData));
+
+  alert("Survey data saved!");
+}
+  </script><hr>
+
+<h1>Mini project 5 : Add to Cart with Search Functionality Using LocalStorage </h1>
+    <div class="products">
+    <h2>Products</h2>
+
+    <input type="text" id="searchBox" placeholder="Search products...">
+
+    <div id="productList"></div>
+  </div>
+
+  <!-- Cart Section -->
+  <div class="cart">
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+
+    <h3>Total: ₹<span id="cartTotal">0</span></h3>
+
+    <button class="clear-btn" onclick="clearCart()">Clear Cart</button>
+  </div>
+  
+  <script>
+    // Product List
+let products = [
+  { id: 1, name: "Laptop", price: 50000 },
+  { id: 2, name: "Headphones", price: 2000 },
+  { id: 3, name: "Keyboard", price: 1500 },
+  { id: 4, name: "Mouse", price: 700 },
+  { id: 5, name: "Smartphone", price: 25000 }
+];
+
+let productList = document.getElementById("productList");
+let searchBox = document.getElementById("searchBox");
+
+// Cart
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let cartItems = document.getElementById("cartItems");
+let cartTotal = document.getElementById("cartTotal");
+
+// Display all products
+function displayProducts(filteredProducts = products) {
+  productList.innerHTML = "";
+
+  filteredProducts.forEach(product => {
+    let div = document.createElement("div");
+    div.className = "product";
+
+    div.innerHTML = `
+      <h3>${product.name}</h3>
+      <p>Price: ₹${product.price}</p>
+      <button onclick="addToCart(${product.id})">Add to Cart</button>
+    `;
+
+    productList.appendChild(div);
+  });
+}
+
+// Search functionality
+searchBox.addEventListener("input", function () {
+  let text = searchBox.value.toLowerCase();
+  let filtered = products.filter(p =>
+    p.name.toLowerCase().includes(text)
+  );
+
+  displayProducts(filtered);
+});
+
+// Add to cart
+function addToCart(id) {
+  let product = products.find(p => p.id === id);
+
+  cart.push(product);
+  saveCart();
+  displayCart();
+}
+
+// Remove from cart
+function removeItem(index) {
+  cart.splice(index, 1);
+  saveCart();
+  displayCart();
+}
+
+// Display cart
+function displayCart() {
+  cartItems.innerHTML = "";
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    total += item.price;
+
+    let div = document.createElement("div");
+    div.className = "cart-item";
+
+    div.innerHTML = `
+      <p>${item.name} - ₹${item.price}</p>
+      <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
+    `;
+
+    cartItems.appendChild(div);
+  });
+
+  cartTotal.textContent = total;
+}
+
+// Save cart in localStorage
+function saveCart() {
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+// Clear cart
+function clearCart() {
+  cart = [];
+  saveCart();
+  displayCart();
+}
+
+// Initial load
+displayProducts();
+displayCart();
+  </script><hr>
+
+<h1>Mini Project 6 : Expense Tracker with LocalStorage</h1>
+    <h2>Expense Tracker</h2>
+
+  <input type="text" id="expenseName" placeholder="Expense Name">
+  <input type="number" id="expenseAmount" placeholder="Amount">
+
+  <button onclick="addExpense()">Add Expense</button>
+
+  <h3>Expenses:</h3>
+  <div id="expenseList"></div>
+
+  <h3>Total: ₹<span id="totalExpense">0</span></h3>
+
+  <script>
+    let expenseName = document.getElementById("expenseName");
+let expenseAmount = document.getElementById("expenseAmount");
+let expenseList = document.getElementById("expenseList");
+let totalExpense = document.getElementById("totalExpense");
+
+// Load saved expenses
+let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+displayExpenses();
+
+function addExpense() {
+  let name = expenseName.value.trim();
+  let amount = Number(expenseAmount.value);
+
+  if (name === "" || amount <= 0) return;
+
+  const expense = {
+    name: name,
+    amount: amount
+  };
+
+  expenses.push(expense);
+  saveExpenses();
+  displayExpenses();
+
+  expenseName.value = "";
+  expenseAmount.value = "";
+}
+
+function deleteExpense(index) {
+  expenses.splice(index, 1);
+  saveExpenses();
+  displayExpenses();
+}
+
+function saveExpenses() {
+  localStorage.setItem("expenses", JSON.stringify(expenses));
+}
+
+function displayExpenses() {
+  expenseList.innerHTML = "";
+  let total = 0;
+
+  expenses.forEach((exp, index) => {
+    total += exp.amount;
+
+    let div = document.createElement("div");
+    div.className = "expense-item";
+
+    div.innerHTML = `
+      <span>${exp.name}: ₹${exp.amount}</span>
+      <button class="delete-btn" onclick="deleteExpense(${index})">Delete</button>
+    `;
+
+    expenseList.appendChild(div);
+  });
+
+  totalExpense.textContent = total;
+}
+
+  </script>
+
+</body>
+</html>
